@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สื่อการเรียนรู้: เซ็นเซอร์ตรวจวัดระยะทางแบบอัลตราโซนิก (HC-SR04)</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #e0e7ff;
+      --accent: #0f766e;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Sarabun", "Noto Sans Thai", "Segoe UI", Tahoma, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    header {
+      background: linear-gradient(135deg, #3730a3, #4f46e5);
+      color: #ffffff;
+      padding: 3rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      font-size: 2.1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      opacity: 0.92;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    h2 {
+      color: var(--primary);
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--primary-light);
+    }
+
+    h3 {
+      color: #0f172a;
+      font-size: 1.15rem;
+      margin: 0.75rem 0 0.4rem;
+    }
+
+    p {
+      margin-bottom: 0.75rem;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .image-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .image-card img {
+      width: 100%;
+      height: 270px;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 0.75rem;
+    }
+
+    .image-caption {
+      padding: 0.9rem 1rem;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+    }
+
+    .image-caption strong {
+      color: var(--primary);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.75rem 0.9rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eef2ff;
+      color: #3730a3;
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-top: 0.75rem;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+    }
+
+    .info-box.green {
+      border-left-color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .info-box.amber {
+      border-left-color: var(--warning);
+      background: #fffbeb;
+    }
+
+    .formula-box {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #312e81;
+      margin: 1rem 0;
+    }
+
+    .sim-box {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .slider-group {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .slider-group input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .sim-output {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      text-align: center;
+    }
+
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .metric-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0.25rem 0;
+    }
+
+    .note {
+      background: #fef2f2;
+      border-left: 4px solid var(--danger);
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      font-size: 0.96rem;
+    }
+
+    .tip-img {
+      background: #eff6ff;
+      border: 1px dashed #93c5fd;
+      color: #1e40af;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>สื่อการเรียนรู้: เซ็นเซอร์ตรวจวัดระยะทางแบบอัลตราโซนิก (HC-SR04)</h1>
+    <p>เรียนรู้ส่วนประกอบ หน้าที่ และหลักการทำงานของแต่ละชิ้นส่วนบนโมดูลวัดระยะทาง HC-SR04</p>
+  </header>
+
+  <main class="container">
+    <!-- Section 1: Introduction -->
+    <section>
+      <h2>1. HC-SR04 คืออะไร?</h2>
+      <p>
+        <strong>เซ็นเซอร์อัลตราโซนิก (Ultrasonic Sensor) รุ่น HC-SR04</strong> คืออุปกรณ์ตรวจวัดระยะทางแบบไม่สัมผัสวัตถุ
+        โดยใช้หลักการส่ง <strong>คลื่นเสียงความถี่สูง (อัลตราโซนิก 40 kHz)</strong> ออกไปกระทบวัตถุแล้ววัดเวลาที่คลื่นเสียงสะท้อนกลับมา
+        เพื่อนำมาคำนวณเป็นระยะทาง เหมาะสำหรับงานโครงงาน IoT หุ่นยนต์หลบสิ่งกีดขวาง และระบบวัดระดับน้ำ
+      </p>
+
+      <div class="gallery">
+        <div class="image-card">
+          <img src="p1.PNG" alt="ด้านหน้าโมดูล HC-SR04" />
+          <div class="image-caption">
+            <strong>ด้านหน้า: หัวส่ง (T) หัวรับ (R) และขาเชื่อมต่อ</strong>
+            แสดงตัวส่งคลื่น <strong>T</strong> (ซ้าย), ตัวรับคลื่น <strong>R</strong> (ขวา), คริสตัลออสซิลเลเตอร์ตรงกลางด้านบน และขาเชื่อมต่อ 4 ขา: <strong>Vcc, Trig, Echo, Gnd</strong>
+          </div>
+        </div>
+        <div class="image-card">
+          <img src="p2.PNG" alt="ด้านหลังแผงวงจร HC-SR04" />
+          <div class="image-caption">
+            <strong>ด้านหลัง: แผงวงจรและไอซีประมวลผล</strong>
+            แสดงไอซีขยายสัญญาณ <strong>LM324 (U1)</strong>, ไอซีควบคุมหลัก <strong>(U2)</strong>, ไอซีขับสัญญาณส่ง <strong>(U3)</strong> และตัวต้านทาน/ตัวเก็บประจุ SMD รอบบอร์ด
+          </div>
+        </div>
+      </div>
+
+      
+    </section>
+
+    <!-- Section 2: Components & Functions -->
+    <section>
+      <h2>2. ส่วนประกอบ หน้าที่ และการทำงานของแต่ละชิ้นส่วน</h2>
+      <p>จากรูปภาพด้านหน้าและด้านหลังของโมดูล HC-SR04 สามารถแบ่งหน้าที่และการทำงานของแต่ละชิ้นส่วนได้ดังนี้</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 24%;">ชิ้นส่วน / สัญลักษณ์</th>
+            <th style="width: 20%;">ตำแหน่งบนบอร์ด</th>
+            <th style="width: 26%;">หน้าที่หลัก</th>
+            <th>หลักการทำงาน</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>หัวส่งคลื่น (T)</strong><br/>Ultrasonic Transmitter</td>
+            <td>กระบอกโลหะด้านหน้า (ซ้าย)</td>
+            <td>ปล่อยคลื่นเสียงความถี่สูงออกไปในอากาศ</td>
+            <td>เมื่อได้รับสัญญาณกระตุ้นจะแปลงพลังงานไฟฟ้าเป็นคลื่นเสียงอัลตราโซนิกความถี่ <strong>40 kHz</strong> ส่งพุ่งไปยังวัตถุ</td>
+          </tr>
+          <tr>
+            <td><strong>หัวรับคลื่น (R)</strong><br/>Ultrasonic Receiver</td>
+            <td>กระบอกโลหะด้านหน้า (ขวา)</td>
+            <td>รับคลื่นเสียงที่สะท้อนกลับมาจากวัตถุ</td>
+            <td>แปลงแรงสั่นสะเทือนของคลื่นเสียงสะท้อนให้กลับเป็นสัญญาณไฟฟ้าอ่อนๆ ส่งไปให้วงจรขยายด้านหลัง</td>
+          </tr>
+          <tr>
+            <td><strong>คริสตัลออสซิลเลเตอร์ (Y1)</strong><br/>Crystal Oscillator</td>
+            <td>ตัวถังโลหะสีเงินด้านบนตรงกลาง</td>
+            <td>สร้างสัญญาณนาฬิกาที่แม่นยำให้กับไอซี</td>
+            <td>ทำหน้าที่กำเนิดความถี่มาตรฐานให้วงจรควบคุมทำงานและจับเวลาการเดินทางของคลื่นเสียงได้อย่างเที่ยงตรง</td>
+          </tr>
+          <tr>
+            <td><strong>ขา Vcc</strong></td>
+            <td>ขาสัญญาณด้านล่าง (ซ้ายสุด)</td>
+            <td>รับไฟเลี้ยงบวกเข้าสู่วงจร</td>
+            <td>จ่ายแรงดันไฟฟ้ากระแสตรง <strong>5VDC</strong> เพื่อเลี้ยงไอซีและวงจรทั้งหมดบนบอร์ด</td>
+          </tr>
+          <tr>
+            <td><strong>ขา Trig</strong> (Trigger)</td>
+            <td>ขาสัญญาณด้านล่าง (ขาที่ 2)</td>
+            <td>รับคำสั่งเริ่มวัดระยะทางจากบอร์ดควบคุม</td>
+            <td>เมื่อส่งสัญญาณ <strong>HIGH</strong> นานอย่างน้อย 10 µs เข้าขา Trig โมดูลจะปล่อยคลื่นเสียง 40 kHz ออกไป 8 ลูกคลื่น</td>
+          </tr>
+          <tr>
+            <td><strong>ขา Echo</strong></td>
+            <td>ขาสัญญาณด้านล่าง (ขาที่ 3)</td>
+            <td>ส่งระยะเวลาที่คลื่นเสียงไป-กลับออกไปยังบอร์ด</td>
+            <td>ขา Echo จะค้างสถานะ <strong>HIGH</strong> ตามระยะเวลาตั้งแต่เริ่มส่งคลื่นจนรับคลื่นสะท้อนกลับมาได้</td>
+          </tr>
+          <tr>
+            <td><strong>ขา Gnd</strong> (Ground)</td>
+            <td>ขาสัญญาณด้านล่าง (ขวาสุด)</td>
+            <td>ขั้วกราวด์ (ขั้วลบ) ของแหล่งจ่ายไฟ</td>
+            <td>เป็นจุดอ้างอิงแรงดัน 0V เพื่อให้กระแสไฟฟ้าในวงจรไหลครบวงจร</td>
+          </tr>
+          <tr>
+            <td><strong>ไอซี LM324 (U1)</strong></td>
+            <td>แผงวงจรด้านหลัง (ซ้าย)</td>
+            <td>ขยายและกรองสัญญาณจากหัวรับคลื่น (R)</td>
+            <td>เป็นไอซี Op-Amp 4 ชุด ทำหน้าที่ขยายสัญญาณไฟฟ้าอ่อนๆ จากคลื่นสะท้อนให้แรงพอที่ไอซีควบคุมจะนำไปตรวจจับได้</td>
+          </tr>
+          <tr>
+            <td><strong>ไอซีควบคุมหลัก (U2)</strong></td>
+            <td>แผงวงจรด้านหลัง (ตรงกลาง)</td>
+            <td>ควบคุมจังหวะการส่ง-รับคลื่นเสียงและสัญญาณ Trig/Echo</td>
+            <td>รับคำสั่งจากขา Trig สร้างสัญญาณ 40 kHz และประมวลผลสัญญาณจาก U1 เพื่อสั่งเปลี่ยนสถานะขา Echo</td>
+          </tr>
+          <tr>
+            <td><strong>ไอซีขับสัญญาณ (U3)</strong></td>
+            <td>แผงวงจรด้านหลัง (ขวา)</td>
+            <td>เพิ่มกำลังสัญญาณเพื่อขับหัวส่งคลื่น (T)</td>
+            <td>ช่วยขยายแรงดันสัญญาณให้แรงขึ้นก่อนส่งไปยังหัวส่งคลื่น (T) เพื่อให้คลื่นเสียงเดินทางได้ไกลขึ้น</td>
+          </tr>
+          <tr>
+            <td><strong>ตัวต้านทานและตัวเก็บประจุ SMD</strong><br/>(R1–R17, C1–C7)</td>
+            <td>กระจายอยู่ทั่วแผงวงจรด้านหลัง</td>
+            <td>กำหนดค่าการทำงาน กรองสัญญาณ และรักษาเสถียรภาพ</td>
+            <td>ช่วยจำกัดกระแส กรองสัญญาณรบกวน (Noise) และกำหนดอัตราขยายของวงจร Op-Amp</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 3: Technical Specs & Applications -->
+    <section>
+      <h2>3. ข้อมูลจำเพาะและการนำไปใช้งาน</h2>
+      <div class="formula-box">
+        สูตรคำนวณระยะทาง: ระยะทาง (cm) = (เวลาไป-กลับ (µs) × 0.0343) ÷ 2
+      </div>
+      <div class="grid-2">
+        <div class="info-box">
+          <h3>ช่วงการวัดและแรงดันใช้งาน</h3>
+          <p>วัดระยะทางได้ประมาณ <strong>2 cm ถึง 400 cm</strong> ที่แรงดันไฟเลี้ยง <strong>5VDC</strong> ความถี่คลื่นเสียง 40 kHz</p>
+        </div>
+        <div class="info-box green">
+          <h3>หุ่นยนต์หลบสิ่งกีดขวาง</h3>
+          <p>ติดตั้งด้านหน้ารถหุ่นยนต์เพื่อตรวจจับระยะห่างจากกำแพงหรือวัตถุ แล้วสั่งให้เลี้ยวหลบอัตโนมัติ</p>
+        </div>
+        <div class="info-box amber">
+          <h3>ระบบวัดระดับน้ำ / ถังขยะอัจฉริยะ</h3>
+          <p>วัดระยะจากฝาถังลงไปยังผิวน้ำหรือระดับขยะ เพื่อสั่งงานปั๊มน้ำหรือแจ้งเตือนผ่าน Telegram Bot</p>
+        </div>
+        <div class="info-box">
+          <h3>ข้อควรระวังเมื่อต่อกับ ESP32</h3>
+          <p>ขา Echo ส่งออกแรงดัน <strong>5V</strong> หากต่อกับบอร์ด ESP32 (รับลอจิก 3.3V) ควรใช้วงจรแบ่งแรงดัน (Voltage Divider) เพื่อป้องกันขา GPIO เสียหาย</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Interactive Simulation -->
+    <section>
+      <h2>4. ทดลองจำลองการวัดระยะทางของ HC-SR04</h2>
+      <p>เลื่อนแถบด้านล่างเพื่อปรับระยะห่างของวัตถุ และสังเกตเวลาไป-กลับของคลื่นเสียงที่ส่งออกทางขา <strong>Echo</strong></p>
+
+      <div class="sim-box">
+        <div class="slider-group">
+          <label for="distSlider">ระยะห่างของวัตถุจากเซ็นเซอร์: <span id="distLabel">50 cm</span></label>
+          <input type="range" id="distSlider" min="2" max="400" step="1" value="50" oninput="updateSim()" />
+        </div>
+
+        <div class="sim-output">
+          <div class="metric-card">
+            <div>ระยะทางที่คำนวณได้</div>
+            <div class="metric-value" id="distOut">50 cm</div>
+            <div style="font-size: 0.9rem; color: var(--muted);" id="distMOut">0.50 เมตร</div>
+          </div>
+          <div class="metric-card">
+            <div>เวลาสัญญาณขา Echo (HIGH)</div>
+            <div class="metric-value" id="timeOut" style="color: var(--accent);">2,915 µs</div>
+            <div style="font-size: 0.9rem; color: var(--muted);">ความเร็วเสียง ≈ 343 m/s</div>
+          </div>
+          <div class="metric-card">
+            <div>ตัวอย่างเงื่อนไขแจ้งเตือน (IoT)</div>
+            <div class="metric-value" style="font-size: 1.25rem; margin-top: 0.75rem;" id="alertOut">ปลอดภัย (ปกติ)</div>
+            <div style="font-size: 0.85rem; color: var(--muted);">เงื่อนไข: เตือนเมื่อ &lt; 25 cm</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note">
+        <strong>ข้อควรระวังในการใช้งานจริง:</strong> หลีกเลี่ยงการใช้ HC-SR04 กับวัตถุที่ผิวอ่อนนุ่มดูดซับเสียง (เช่น ผ้าม่าน ฟองน้ำ) หรือวางเอียงมากเกินไป เพราะคลื่นเสียงจะไม่สะท้อนกลับมายังหัวรับ (R) ทำให้วัดระยะเพี้ยน
+      </div>
+    </section>
+
+    <footer>
+      สื่อการเรียนรู้วิชาวิทยาการคำนวณและระบบ IoT • จัดทำเป็นไฟล์ HTML
+    </footer>
+  </main>
+
+  <script>
+    function updateSim() {
+      const dist = parseInt(document.getElementById('distSlider').value, 10);
+      // speed of sound = 0.0343 cm/us -> time = (dist * 2) / 0.0343
+      const timeUs = Math.round((dist * 2) / 0.0343);
+
+      document.getElementById('distLabel').textContent = dist + ' cm';
+      document.getElementById('distOut').textContent = dist + ' cm';
+      document.getElementById('distMOut').textContent = (dist / 100).toFixed(2) + ' เมตร';
+      document.getElementById('timeOut').textContent = timeUs.toLocaleString() + ' µs';
+
+      const alertOut = document.getElementById('alertOut');
+      if (dist < 25) {
+        alertOut.textContent = 'วัตถุใกล้มาก! (แจ้งเตือน)';
+        alertOut.style.color = '#dc2626';
+      } else if (dist < 60) {
+        alertOut.textContent = 'ระยะเฝ้าระวัง';
+        alertOut.style.color = '#d97706';
+      } else {
+        alertOut.textContent = 'ปลอดภัย (ปกติ)';
+        alertOut.style.color = '#16a34a';
+      }
+    }
+  </script>
+</body>
+</html>
